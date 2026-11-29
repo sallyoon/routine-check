@@ -25,9 +25,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .arrow{width:44px;min-width:44px;height:44px;border:0;border-radius:8px;background:var(--sunk);font-size:23px;line-height:1;color:var(--ink);padding:0;text-align:center}
 .phase{display:block;text-align:center;font-size:14px;color:var(--mute);margin:0 0 8px}
 .weekdays,.days,.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
-.days{gap:0;border-block:1px solid var(--line)}
-.days .day{border-radius:0;border-inline-end:1px solid var(--line)}
-.days .day:first-child{border-inline-start:1px solid var(--line)}
+.days,.monthgrid{border-top:1px solid var(--line);padding-top:6px}
 .weekdays span{font-size:13px;color:var(--mute);padding:6px 0}
 .day,.monthday{min-width:0;min-height:56px;border:0;border-radius:8px;background:none;padding:4px 0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;line-height:1.15}
 .day strong,.monthday strong{font-size:16px;font-weight:650}
@@ -41,14 +39,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .monthday:disabled:not(.blank){opacity:.64}
 .monthday:not(.selected) .zero{font-weight:400}
 .monthgrid{gap:3px;--heat-1:color-mix(in srgb,var(--accent) 9%,var(--surface));--heat-2:color-mix(in srgb,var(--accent) 17%,var(--surface));--heat-3:color-mix(in srgb,var(--accent) 26%,var(--surface));--heat-4:color-mix(in srgb,var(--accent) 36%,var(--surface))}
-.monthday:not(.blank){border:1px solid var(--line);border-radius:6px}
+
 .monthday[data-heat="1"]{--heat:var(--heat-1)}.monthday[data-heat="2"]{--heat:var(--heat-2)}.monthday[data-heat="3"]{--heat:var(--heat-3)}.monthday[data-heat="4"]{--heat:var(--heat-4)}
 .monthgrid .monthday{background:var(--heat,var(--surface));color:var(--ink)}
 .monthgrid .monthday.past strong{color:var(--mute);font-weight:500}
-.monthgrid .monthday.selected{border:2px solid var(--accent)}
+.monthgrid .monthday.selected:not(:focus-visible){outline:1px solid var(--accent);outline-offset:-1px}
 .monthgrid .monthday.today strong{color:var(--accent)}
-@media(hover:hover){.monthgrid .monthday:is([data-heat],button):not(.selected):hover{background:var(--heat,var(--surface));border-color:var(--mute)}}
-@media(hover:hover){.day:not(.selected):not(:disabled):hover,.monthday:not(.selected):not(:disabled):hover,.quiet:hover{background:var(--sunk)}}
+@media(hover:hover){.monthgrid button.monthday:not(.selected):not(:disabled):hover{background:var(--heat,var(--sunk))}.day:not(.selected):not(:disabled):hover,.quiet:hover{background:var(--sunk)}}
 .sectionhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 8px}
 .badge{font-size:13px;color:var(--mute);background:var(--sunk);padding:4px 8px;border-radius:6px}
 .field{display:block;font-size:15px;color:var(--mute);margin:0 0 8px}
