@@ -289,11 +289,11 @@ function renderDayGallery(date,people,future){
  }
  if(!data.selected){show('로그인하면 인증 사진을 볼 수 있어요.');return;}
  if(tab!=='status')return;
- const photos=proofs(selected);show('');
- for(const r of photos){
+ show('');
+ for(const r of selected.displayItems){
   const figure=node('figure'),box=node('div',undefined,'dayProofSlot');
   figure.append(box,node('figcaption',r.title));gallery.append(figure);
-  loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
+  if(r.done&&r.photo)loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
  }
 }
 function renderMonth(){
