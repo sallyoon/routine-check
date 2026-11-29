@@ -86,10 +86,10 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 .dayrowhead strong,.weeklyhead strong{font-size:17px}
 .dayrowhead span,.weeklydetail span{color:var(--mute);font-size:15px;white-space:nowrap}
 .doneList,.weeklydetail{list-style:none;padding:0;margin:6px 0 0;color:var(--mute);font-size:15px}
-.doneList{list-style:disc;padding-inline-start:20px}
+.doneList{list-style:none;padding-inline-start:0;color:var(--ink)}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.doneList li{padding:2px 0;word-break:keep-all}.doneList li::marker{color:var(--bar)}
-.doneList li:not(.done)::marker{content:"○  "}.doneList li.done::marker{content:"✓  ";color:var(--ink)}
+.doneList li{padding:2px 0;word-break:keep-all}
+.doneList .done .dayRoutineName{text-decoration:line-through;color:var(--mute)}
 .dayrow summary{list-style:none;cursor:pointer;min-height:36px;align-items:center}.dayrow summary::-webkit-details-marker{display:none}
 .dayrow details[open] .weeklyarrow{transform:rotate(180deg)}
 .dayrowhead .dayState{border-radius:999px;padding:3px 9px;background:var(--sunk);font-size:13px;font-weight:650}
@@ -263,7 +263,7 @@ function renderMonth(){
   head.append(node('strong',data.people.find(x=>x.id===p.id).name),side);
   const list=node('ul',undefined,'doneList');
   for(const r of p.displayItems){
-   const li=node('li',r.title,r.done?'done':'');
+   const li=node('li',undefined,r.done?'done':'');li.append(node('span',r.title,'dayRoutineName'));
    const stateText=node('span',r.done?'인증 완료':'인증 기록 없음','srOnly');li.append(stateText);
    if(r.condition!=='all')li.append(node('span',r.condition==='normal'?' (야근 안 한 날)':' (야근한 날)','condition'));
    list.append(li);
