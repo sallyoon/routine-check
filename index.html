@@ -174,7 +174,7 @@ let dayPerson='';
 try{session=JSON.parse(localStorage.getItem('routine.session')||'{}');}catch(e){}
 function persist(){try{localStorage.setItem('routine.session',JSON.stringify(session));}catch(e){}}
 const TZ={yjs:'Europe/Copenhagen'};
-const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ[session.id]||'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const today=(pid=session.id)=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ[pid]||'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const ROUTINE_GOAL_DAY='2027-01-01';
 function renderDday(){
  const days=(Date.parse(ROUTINE_GOAL_DAY)-Date.parse(today()))/86400000;
@@ -254,6 +254,13 @@ function dateTitle(date){return Number(date.slice(5,7))+'월 '+Number(date.slice
 function dateWeekday(date){return '일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()];}
 function practiceDay(date){return date>=data.practiceStart&&date<=data.practiceEnd;}
 function participation(people){return people.filter(p=>p.done>0).length;}
+function incompleteProofText(date,localDay){return date<localDay?'인증이 마감됐어요':'아직 인증하지 않았어요';}
+function updateDayProofDeadlines(){
+ const gallery=$('dayGallery'),labels=gallery.querySelectorAll('[data-incomplete]');
+ if(!labels.length||tab!=='status'||statusView!=='monthly')return;
+ const text=incompleteProofText(gallery.dataset.date,today(gallery.dataset.pid));
+ labels.forEach(label=>{if(label.textContent!==text)label.textContent=text;});
+}
 function showDayPhoto(src,title,opener){
  const dialog=$('dayPhoto'),image=$('dayPhotoImage');
  $('dayPhotoTitle').textContent=title;image.src=src;
@@ -291,6 +298,8 @@ function renderDayGallery(date,people,future){
  }
  if(tab!=='status')return;
  show(data.selected?'':'로그인하면 인증 사진을 볼 수 있어요.');
+ gallery.dataset.date=date;gallery.dataset.pid=selected.id;
+ const localDay=today(selected.id);
  for(const r of selected.displayItems){
   const figure=node('figure'),box=node('div',undefined,'dayProofSlot');
   figure.append(box,node('figcaption',r.title));gallery.append(figure);
@@ -299,7 +308,9 @@ function renderDayGallery(date,people,future){
   }else{
    const empty=node('div',undefined,'dayProofEmpty');
    empty.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+proofIcons.camera+'</svg>';
-   empty.append(node('span',r.done?'등록된 사진이 없어요':'아직 인증하지 않았어요'));box.append(empty);
+   const label=node('span',r.done?'등록된 사진이 없어요':incompleteProofText(date,localDay));
+   if(!r.done)label.dataset.incomplete='';
+   empty.append(label);box.append(empty);
   }
  }
 }
@@ -413,7 +424,7 @@ $('mode').onchange=()=>{requestId='';renderChecks(new Set([...$('checks').queryS
 $('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{const pid=$('person').value;await login(pid,$('password').value);$('password').value='';apply(pid,today());});};
 $('logout').onclick=async()=>{if(dirty()&&!await ask('로그아웃하면 저장하지 않은 내용이 사라져요.','로그아웃'))return;session={};persist();apply('',today());};
 $('form').onsubmit=e=>{e.preventDefault();if(!editable()){message('오늘 날짜만 인증할 수 있어요.',true);return;}const checked=[...$('checks').querySelectorAll('.check input:checked')].map(i=>i.value),sel={};for(const id of checked){if(photos[id])sel[id]=photos[id];else if(!data.history.some(h=>h.date===data.date&&h.routine===id&&h.photo)){message('완료한 루틴에 사진을 추가해 주세요.',true);return;}}const mode=data.needsMode?$('mode').value:'all';run(async()=>{await save(data.date,mode,checked,sel);setDate(data.date);message('저장했어요.');});};
-setInterval(()=>{if(data&&data.today!==today()){renderDday();refresh();}},1000);
+setInterval(()=>{if(data&&data.today!==today()){renderDday();refresh();}updateDayProofDeadlines();},1000);
 (async()=>{const wait=setTimeout(()=>{if(!data)$('loading').textContent='데이터에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';},10000);
  firebase.initializeApp({apiKey:'AIzaSyCIxr20Mw1tfGJdlT3Be1inb3LcI33deJI',authDomain:'routine-check-club.firebaseapp.com',projectId:'routine-check-club',storageBucket:'routine-check-club.firebasestorage.app',messagingSenderId:'219404815513',appId:'1:219404815513:web:df8a329e7fbd535655bc08'});db=firebase.firestore();
  db.collection('checks').onSnapshot(snap=>{clearTimeout(wait);checks={};snap.docs.forEach(d=>{checks[d.id]=d.data();});if(data)refresh();else apply(PEOPLE.some(p=>p.id===session.id)?session.id:'',today());},e=>{$('loading').hidden=false;$('loading').textContent='데이터를 불러오지 못했어요. ('+e.code+')';});})();
