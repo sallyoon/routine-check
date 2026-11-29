@@ -19,18 +19,18 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 0 24px}
 .tabs button{min-width:44px;min-height:48px;padding:0 4px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;text-align:center}
 .tabs button.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:750}
-.calendar{margin-bottom:32px}
-.weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.calendar{margin-bottom:20px}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px}
 .weekbar select{border:0;background:transparent;width:auto;text-align:center;font-weight:650;max-width:calc(100% - 104px);min-height:44px;padding:0 8px}
 .arrow{width:44px;min-width:44px;height:44px;border:0;border-radius:8px;background:var(--sunk);font-size:23px;line-height:1;color:var(--ink);padding:0;text-align:center}
 .phase{display:block;text-align:center;font-size:14px;color:var(--mute);margin:0 0 8px}
 .weekdays,.days,.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
-.days,.monthgrid{border-top:1px solid var(--line);padding-top:6px}
-.weekdays span{font-size:13px;color:var(--mute);padding:6px 0}
+.days,.monthgrid{padding-top:2px}
+.weekdays span{font-size:13px;color:var(--mute);padding:4px 0}
 .day,.monthday{min-width:0;min-height:56px;border:0;border-radius:8px;background:none;padding:4px 0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;font-variant-numeric:tabular-nums;line-height:1.15}
 .day strong,.monthday strong{font-size:16px;font-weight:650}
 .day small,.monthday small{font-size:14px;min-height:16px;color:var(--mute);font-weight:600;white-space:nowrap}
-.day.full small{color:var(--ink)}
+.days .day{min-height:48px}.day.full small{color:var(--ink)}
 .day:is(.selected),.monthday:is(.selected){background:var(--soft);color:var(--accent)}
 .day.selected small,.monthday.selected small{color:var(--accent)}
 .day.today strong,.monthday.today strong{text-decoration:underline;text-underline-offset:3px}
@@ -78,13 +78,12 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 #loading{padding:48px 0;font-size:15px;color:var(--mute)}
 .periodnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:8px}
 .periodnav h2{text-align:center}
-.weekbar select,.periodnav h2,.sectionhead .dateContext{font-size:15px;line-height:1.5;font-weight:650;letter-spacing:normal}
-.sectionhead .dateContext{color:var(--mute)}
+.weekbar select,.periodnav h2{font-size:15px;line-height:1.5;font-weight:650;letter-spacing:normal}
 #cert .sectionhead,.daydetail .sectionhead{margin-bottom:0}
-#certTitle{font-size:18px;line-height:1.4}
+#certTitle,#dayDetailTitle{font-size:18px;line-height:1.4}
 .monthfilter{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 10px}
 .monthfilter .hint{margin:0;font-size:14px}.monthfilter select{width:auto;max-width:114px;height:44px;background:var(--sunk);border:0;font-size:14px;padding:0 6px}
-.daydetail{padding-top:22px;margin-top:22px;border-top:1px solid var(--line)}
+.daydetail{margin-top:20px}
 .dayrow,.weeklyrow{list-style:none;padding:12px 0;border-bottom:1px solid var(--line)}
 .dayrow:last-child,.weeklyrow:last-child{border:0}
 .dayrowhead,.weeklyhead,.weeklydetail li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -129,7 +128,7 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
     <div class="monthfilter"><p class="hint" id="cellLabel"></p><select id="statusPerson" aria-label="월간 현황 참여자"></select></div>
     <div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
     <div id="monthGrid" class="monthgrid" aria-label="월간 인증 현황"></div>
-    <div class="daydetail" aria-labelledby="detailDate"><div class="sectionhead"><h2 id="detailDate" class="dateContext" aria-live="polite"></h2><span id="detailPhase" class="badge" hidden></span></div><p id="dayHint" class="hint" hidden></p><ul id="dayCards" class="daylist"></ul></div>
+    <section class="daydetail" aria-labelledby="dayDetailTitle"><div class="sectionhead"><h2 id="dayDetailTitle">인증 내역</h2><span id="detailPhase" class="badge" hidden></span></div><p id="dayHint" class="hint" hidden></p><ul id="dayCards" class="daylist"></ul></section>
   </section>
   <section id="weeklyPanel" aria-labelledby="chartWeek" hidden>
     <div class="periodnav"><button id="statusWeekPrev" type="button" class="arrow" aria-label="이전 주">‹</button><h2 id="chartWeek" aria-live="polite"></h2><button id="statusWeekNext" type="button" class="arrow" aria-label="다음 주">›</button></div>
@@ -145,7 +144,7 @@ const CFG={start:'2026-11-12',end:'2026-12-30',routineStart:'2026-11-14',practic
 const PEOPLE=[{id:'yjh',name:'윤지혜'},{id:'yjs',name:'윤재성'},{id:'lsh',name:'이성혁'},{id:'kyd',name:'김용대'},{id:'nhi',name:'나혜인'}];
 // condition: all = 항상, normal = 야근 안 하는 날, overtime = 야근 하는 날 / group: days = 하루 전체를 1일로 집계, routine = 루틴별 횟수 집계
 const mk=(id,pid,title,target,condition,group,start=CFG.routineStart)=>({id,pid,title,target,condition,group,start,end:CFG.end});
-const R=[mk('r-lee-desk','lsh','06:20 출근 준비 끝내고 책상 앉기',5,'all','days'),mk('r-lee-bed-2140','lsh','21:40에 눕기',5,'normal','days'),mk('r-lee-bed-2300','lsh','23:00에 눕기',5,'overtime','days'),mk('r-kim-read','kyd','책 1페이지 읽기',5,'all','routine'),mk('r-kim-gym','kyd','헬스장 가기',5,'all','routine'),mk('r-kim-journal','kyd','일기 1줄 쓰기',5,'all','routine'),mk('r-kim-cafe','kyd','주말 카페 가기',1,'all','routine'),mk('r-kim-movie','kyd','영화·드라마 한 편 보기',1,'all','routine'),mk('r-kim-photo','kyd','주말 사진 한 장 찍기',1,'all','routine'),mk('r-yoon-phone','yjh','핸드폰 책상 위에 두고 잠들기',7,'all','routine'),mk('r-yoon-exercise','yjh','운동하기',3,'all','routine','2026-11-30'),mk('r-js-words','yjs','매일 영어단어 5개 암기',7,'all','routine'),mk('r-js-pushup','yjs','push up 50개',7,'all','routine'),mk('r-js-diary','yjs','아침 생각정리 일기 10분 쓰기',7,'all','routine'),mk('r-nhi-english','nhi','비즈니스 영어 챕터 1개 공부',5,'all','routine')];
+const R=[mk('r-lee-desk','lsh','06:20 출근 준비 끝내고 책상 앉기',5,'all','days'),mk('r-lee-bed-2140','lsh','21:40에 눕기',5,'normal','days'),mk('r-lee-bed-2300','lsh','23:00에 눕기',5,'overtime','days'),mk('r-kim-read','kyd','책 1페이지 읽기',5,'all','routine'),mk('r-kim-gym','kyd','헬스장 가기',5,'all','routine'),mk('r-kim-journal','kyd','일기 1줄 쓰기',5,'all','routine'),mk('r-kim-cafe','kyd','주말 카페 가기',1,'all','routine'),mk('r-kim-movie','kyd','영화·드라마 한 편 보기',1,'all','routine'),mk('r-kim-photo','kyd','주말 사진 한 장 찍기',1,'all','routine'),mk('r-yoon-phone','yjh','핸드폰 책상 위에 두고 침대가기',7,'all','routine'),mk('r-yoon-exercise','yjh','전날 운동복 빼두기',3,'all','routine','2026-11-30'),mk('r-js-words','yjs','매일 영어단어 5개 암기',7,'all','routine'),mk('r-js-pushup','yjs','push up 50개',7,'all','routine'),mk('r-js-diary','yjs','아침 생각정리 일기 10분 쓰기',7,'all','routine'),mk('r-nhi-english','nhi','비즈니스 영어 챕터 1개 공부',5,'all','routine')];
 let db=null,checks={},data=null,busy=false,baseline='',photos={},previews={},requestId='',timer,tab='check',session={},statusMonth='',statusDate='',statusFilter='',statusView='monthly',statusWeek='';
 const expandedWeekly=new Set();
 try{session=JSON.parse(localStorage.getItem('routine.session')||'{}');}catch(e){}
@@ -252,7 +251,6 @@ function renderMonth(){
   grid.append(cell);
  }
  if(focused)grid.querySelector(`[data-date="${focused}"]`)?.focus({preventScroll:true});
- $('detailDate').textContent=dateTitle(statusDate)+' ('+dateWeekday(statusDate)+')';
  $('detailPhase').hidden=!practiceDay(statusDate);$('detailPhase').textContent='연습 기간';
  const dayList=$('dayCards'),people=selectedGroup(statusDate),isFuture=statusDate>now;
  const open=new Set([...dayList.querySelectorAll('details[open]')].map(el=>el.dataset.key));
