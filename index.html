@@ -287,13 +287,12 @@ function renderDayGallery(date,people,future){
   button.onclick=()=>{if(p===selected&&dayPerson===p.id)return;dayPerson=p.id;renderDayGallery(date,people,false);};picker.append(button);
   if(focused===p.id)button.focus({preventScroll:true});
  }
- if(!data.selected){show('로그인하면 인증 사진을 볼 수 있어요.');return;}
  if(tab!=='status')return;
- show('');
+ show(data.selected?'':'로그인하면 인증 사진을 볼 수 있어요.');
  for(const r of selected.displayItems){
   const figure=node('figure'),box=node('div',undefined,'dayProofSlot');
   figure.append(box,node('figcaption',r.title));gallery.append(figure);
-  if(r.done&&r.photo)loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
+  if(data.selected&&r.done&&r.photo)loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
  }
 }
 function renderMonth(){
