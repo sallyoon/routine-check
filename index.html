@@ -99,11 +99,13 @@ body:has(.submitbar:not([hidden])) #message{bottom:calc(88px + env(safe-area-ins
 .doneList,.weeklydetail{list-style:none;padding:0;margin:6px 0 0;color:var(--mute);font-size:15px}
 .doneList{list-style:none;padding-inline-start:0;color:var(--ink)}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.doneList li{padding:2px 0;word-break:keep-all}
+.doneList li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0;word-break:keep-all}
+.dayRoutineText{min-width:0;overflow-wrap:anywhere}
+.dayProofSlot{flex:0 0 auto;text-align:right}
 .doneList .done .dayRoutineName{text-decoration:line-through;color:var(--mute)}
-.dayProofThumb{display:block;padding:0;margin:6px 0 8px;border:0;border-radius:8px;background:var(--sunk);overflow:hidden;cursor:zoom-in}
-.dayProofThumb img{display:block;width:96px;height:96px;object-fit:contain}
-.dayProofNote{display:block;margin:4px 0 8px;font-size:13px;color:var(--mute)}
+.dayProofThumb{display:block;padding:0;border:0;border-radius:8px;background:var(--sunk);overflow:hidden;cursor:zoom-in}
+.dayProofThumb img{display:block;width:48px;height:44px;object-fit:contain}
+.dayProofNote{display:grid;align-items:center;min-height:44px;max-width:96px;font-size:13px;color:var(--mute)}
 #dayPhoto{width:min(640px,calc(100% - 32px));padding:16px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);box-sizing:border-box}
 #dayPhoto::backdrop{background:rgba(25,31,40,.72)}
 #dayPhoto header{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -319,10 +321,11 @@ function renderMonth(){
   head.append(node('strong',data.people.find(x=>x.id===p.id).name),side);
   const list=node('ul',undefined,'doneList'),proofs=[];
   for(const r of p.displayItems){
-   const li=node('li',undefined,r.done?'done':'');li.append(node('span',r.title,'dayRoutineName'));
-   const stateText=node('span',r.done?'인증 완료':'인증 기록 없음','srOnly');li.append(stateText);
-   if(r.condition!=='all')li.append(node('span',r.condition==='normal'?' (야근 안 한 날)':' (야근한 날)','condition'));
-   if(data.selected&&r.done&&r.photo){const box=node('div');box.hidden=true;li.append(box);proofs.push(()=>loadDayProof(box,key(dateAtRender,p.id)+'_'+r.id,r.title,head));}
+   const li=node('li',undefined,r.done?'done':''),text=node('div',undefined,'dayRoutineText');text.append(node('span',r.title,'dayRoutineName'));
+   const stateText=node('span',r.done?'인증 완료':'인증 기록 없음','srOnly');text.append(stateText);
+   if(r.condition!=='all')text.append(node('span',r.condition==='normal'?' (야근 안 한 날)':' (야근한 날)','condition'));
+   li.append(text);
+   if(data.selected&&r.done&&r.photo){const box=node('div',undefined,'dayProofSlot');box.hidden=true;li.append(box);proofs.push(()=>loadDayProof(box,key(dateAtRender,p.id)+'_'+r.id,r.title,head));}
    list.append(li);
   }
   details.dataset.key=key(dateAtRender,p.id);details.open=open.has(details.dataset.key);details.append(head,list);row.append(details);dayList.append(row);
