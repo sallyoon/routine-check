@@ -14,8 +14,10 @@ h1{font-size:28px;line-height:1.3;letter-spacing:-.025em;margin:0}h2{font-size:2
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}
 .account{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .quiet{border:0;background:none;padding:0 2px;min-height:44px;font-size:14px;color:var(--mute)}
-.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:0 0 24px}
-.tabs button{min-width:44px;min-height:48px;padding:0 4px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600}
+.routineGoal{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 16px;padding:9px 12px;background:var(--sunk);border-radius:8px}
+.routineGoal span{color:var(--mute);font-size:14px}.routineGoal strong{font-size:17px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 0 24px}
+.tabs button{min-width:44px;min-height:48px;padding:0 4px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;text-align:center}
 .tabs button.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:750}
 .calendar{margin-bottom:28px}
 .weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
@@ -83,8 +85,9 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 .weeklyhead small{font-size:14px;color:var(--mute);font-weight:500}
 .weekstat{display:flex;align-items:baseline;gap:7px}.weeklyarrow{font-size:13px;color:var(--mute)}
 .weeklyrow details[open] .weeklyarrow{transform:rotate(180deg)}
-.weekbarfill{display:block;width:100%;height:6px;margin-top:8px;background:var(--sunk);border-radius:4px;overflow:hidden}
-.weekbarfill span{display:block;height:100%;background:var(--bar);border-radius:4px}
+.weekslots{display:grid;grid-template-columns:repeat(var(--goal),minmax(0,1fr));gap:3px;margin-top:9px}
+.weekslot{height:11px;background:var(--sunk);border:1px solid var(--line);border-radius:2px}
+.weekslot.filled{background:var(--bar);border-color:var(--bar)}
 .weeklydetail li{padding:7px 0;align-items:flex-start}.weeklydetail li:first-child{padding-top:4px}
 #password{font-size:19px}#password::placeholder{font-size:15px}
 #ask{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;z-index:20}
@@ -96,7 +99,7 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 @media(max-width:380px){:root{--pad:18px}h1{font-size:25px}.periodnav h2{font-size:20px}}
 @media(max-width:350px){:root{--pad:12px}header{flex-wrap:wrap}.proof{margin-left:0}.periodbuttons{gap:4px}}
 </style>
-<main><header><h1 id="pageTitle">루틴 인증하기</h1><div class="account"><span id="account"></span><button id="logout" class="quiet" hidden>로그아웃</button></div></header><div id="loading">불러오는 중</div><div id="app" hidden><nav class="tabs" aria-label="화면"><button id="checkTab" class="active" type="button">인증</button><button id="statusTab" type="button">현황</button></nav><section class="calendar" aria-label="주간 인증 캘린더"><div class="weekbar"><button id="prev" class="arrow" aria-label="이전 주">‹</button><select id="weekSelect" aria-label="주차 선택"></select><button id="next" class="arrow" aria-label="다음 주">›</button></div><span id="phase" class="phase"></span><div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div id="days" class="days"></div></section><section id="auth" hidden><form id="loginForm" class="authbox"><h2>로그인</h2><label for="person" class="field">이름</label><select id="person" required></select><label for="password" class="field">비밀번호 4자리</label><input id="password" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리" required><button id="loginButton" class="primary">로그인</button><p class="authnote">처음 로그인할 때 입력한 숫자 4자리가 비밀번호예요.</p></form></section><section id="cert"><div class="sectionhead"><h2 id="selectedDate"></h2><span id="readOnly" class="badge" hidden></span></div><div id="modeWrap" hidden><span class="field">오늘 야근 여부에 따라 저녁 루틴이 달라져요</span><div class="seg" role="group" aria-label="야근 여부"><button type="button" data-v="normal">야근 안 함</button><button type="button" data-v="overtime">야근 함</button></div><select id="mode" hidden><option value="">선택</option><option value="normal">야근 안 하는 날</option><option value="overtime">야근 하는 날</option></select></div><input id="date" type="hidden"><form id="form"><div id="checks"></div><div id="submitbar" class="submitbar"><button id="submit" class="primary" disabled>인증하기</button></div></form></section><section id="status" hidden>
+<main><header><h1 id="pageTitle">루틴 인증하기</h1><div class="account"><span id="account"></span><button id="logout" class="quiet" hidden>로그아웃</button></div></header><div class="routineGoal"><span>2026년 루틴 만들기</span><strong id="routineDday"></strong></div><div id="loading">불러오는 중</div><div id="app" hidden><nav class="tabs" aria-label="화면"><button id="checkTab" class="active" type="button">인증</button><button id="statusTab" type="button">현황</button></nav><section class="calendar" aria-label="주간 인증 캘린더"><div class="weekbar"><button id="prev" class="arrow" aria-label="이전 주">‹</button><select id="weekSelect" aria-label="주차 선택"></select><button id="next" class="arrow" aria-label="다음 주">›</button></div><span id="phase" class="phase"></span><div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div id="days" class="days"></div></section><section id="auth" hidden><form id="loginForm" class="authbox"><h2>로그인</h2><label for="person" class="field">이름</label><select id="person" required></select><label for="password" class="field">비밀번호 4자리</label><input id="password" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리" required><button id="loginButton" class="primary">로그인</button><p class="authnote">처음 로그인할 때 입력한 숫자 4자리가 비밀번호예요.</p></form></section><section id="cert"><div class="sectionhead"><h2 id="selectedDate"></h2><span id="readOnly" class="badge" hidden></span></div><div id="modeWrap" hidden><span class="field">오늘 야근 여부에 따라 저녁 루틴이 달라져요</span><div class="seg" role="group" aria-label="야근 여부"><button type="button" data-v="normal">야근 안 함</button><button type="button" data-v="overtime">야근 함</button></div><select id="mode" hidden><option value="">선택</option><option value="normal">야근 안 하는 날</option><option value="overtime">야근 하는 날</option></select></div><input id="date" type="hidden"><form id="form"><div id="checks"></div><div id="submitbar" class="submitbar"><button id="submit" class="primary" disabled>인증하기</button></div></form></section><section id="status" hidden>
   <div class="seg" role="group" aria-label="현황 기간"><button id="monthlyView" type="button" aria-pressed="true" aria-controls="monthlyPanel">월간</button><button id="weeklyView" type="button" aria-pressed="false" aria-controls="weeklyPanel">주간</button></div>
   <section id="monthlyPanel" aria-labelledby="monthTitle">
     <div class="periodnav"><h2 id="monthTitle"></h2><div class="periodbuttons"><button id="monthPrev" type="button" class="arrow" aria-label="이전 달">‹</button><button id="monthNext" type="button" class="arrow" aria-label="다음 달">›</button></div></div>
@@ -107,7 +110,7 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
   </section>
   <section id="weeklyPanel" aria-labelledby="chartWeek" hidden>
     <div class="periodnav"><h2 id="chartWeek" aria-live="polite"></h2><div class="periodbuttons"><button id="statusWeekPrev" type="button" class="arrow" aria-label="이전 주">‹</button><button id="statusWeekNext" type="button" class="arrow" aria-label="다음 주">›</button></div></div>
-    <p id="chartNotice" class="hint"></p><ul id="comparison" aria-label="참가자별 주간 인증과 목표"></ul>
+    <p id="chartNotice" class="hint" hidden></p><ul id="comparison" aria-label="참가자별 주간 인증과 목표"></ul>
   </section>
 </section></div></main>
 <div id="message" role="status" aria-live="polite" hidden></div>
@@ -126,6 +129,14 @@ try{session=JSON.parse(localStorage.getItem('routine.session')||'{}');}catch(e){
 function persist(){try{localStorage.setItem('routine.session',JSON.stringify(session));}catch(e){}}
 const TZ={yjs:'Europe/Copenhagen'};
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:TZ[session.id]||'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const ROUTINE_GOAL_DAY='2026-12-31';
+function renderDday(){
+ const days=(Date.parse(ROUTINE_GOAL_DAY)-Date.parse(today()))/86400000;
+ const label=days>0?'D-'+days:days<0?'D+'+(-days):'D-DAY';
+ $('routineDday').textContent=label;
+ $('routineDday').setAttribute('aria-label','2026년 12월 31일 기준 '+label);
+}
+renderDday();
 const dates_=(a,b)=>{const r=[];for(let d=new Date(a+'T00:00:00Z');d.toISOString().slice(0,10)<=b;d.setUTCDate(d.getUTCDate()+1))r.push(d.toISOString().slice(0,10));return r;};
 const week_=date=>{const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const start=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()+6);return {start,end:d.toISOString().slice(0,10)};};
 const phase_=d=>d>=CFG.scoringStart?'official':d>=CFG.practiceStart&&d<=CFG.practiceEnd?'practice':'preparation';
@@ -158,7 +169,7 @@ function editable(){return !!data?.selected&&data.date===today()&&data.date>=dat
 function controls(){$('loginButton').textContent=busy?'로그인 중…':'로그인';document.querySelectorAll('main button,main select,main input').forEach(n=>n.disabled=busy);if(!data)return;document.querySelectorAll('.routine input,.routine button,#mode,#modeWrap .seg button').forEach(n=>n.disabled=busy||!editable());document.querySelectorAll('.day').forEach(n=>n.disabled=busy||n.dataset.date<data.start||n.dataset.date>data.end);const i=data.weeks.findIndex(w=>w.start===data.week.start);$('prev').disabled=busy||i===0;$('next').disabled=busy||i===data.weeks.length-1;$('submit').disabled=busy||!editable()||!eligible(data.date,data.needsMode?$('mode').value:'all').length;updateStatusControls();$('submit').textContent=busy?'저장 중…':!editable()?(data.date>today()?'인증하기':'인증 마감'):'인증하기';}
 async function run(fn){if(busy)return;busy=true;controls();try{await fn();}catch(e){message(e.message||String(e),true);}finally{busy=false;controls();}}
 function clearPhotos(){Object.values(previews).forEach(u=>URL.revokeObjectURL(u));photos={};previews={};requestId='';}
-function apply(sel,date){clearPhotos();data=build(sel,date);const select=$('person');select.replaceChildren();PEOPLE.forEach(p=>{const o=node('option',p.name);o.value=p.id;select.append(o);});if(sel)select.value=sel;$('account').textContent=PEOPLE.find(p=>p.id===sel)?.name||'';$('logout').hidden=!sel;$('loading').hidden=true;$('app').hidden=false;setDate(data.date);}
+function apply(sel,date){renderDday();clearPhotos();data=build(sel,date);const select=$('person');select.replaceChildren();PEOPLE.forEach(p=>{const o=node('option',p.name);o.value=p.id;select.append(o);});if(sel)select.value=sel;$('account').textContent=PEOPLE.find(p=>p.id===sel)?.name||'';$('logout').hidden=!sel;$('loading').hidden=true;$('app').hidden=false;setDate(data.date);}
 function setDate(date){clearPhotos();data=build(data.selected,date);date=data.date;$('date').value=date;$('mode').value=data.needsMode?data.mode:'';$('modeWrap').hidden=!data.needsMode;$('selectedDate').textContent=Number(date.slice(5,7))+'월 '+Number(date.slice(8))+'일 ('+'일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()]+')';$('readOnly').hidden=date>=today();$('readOnly').textContent='인증 마감';renderChecks();renderCalendar();renderStatus();showTab(tab);baseline=current();controls();}
 // 다른 사람의 인증이 실시간으로 들어올 때: 입력 중인 내용이 없을 때만 인증 폼을 다시 그림
 function refresh(){data=build(data.selected,data.date);renderCalendar();renderStatus();if(!dirty()){$('mode').value=data.needsMode?data.mode:'';renderChecks();baseline=current();}controls();}
@@ -219,8 +230,8 @@ function renderMonth(){
  $('detailDate').textContent=dateTitle(statusDate)+' ('+dateWeekday(statusDate)+') 인증';
  $('detailPhase').hidden=!practiceDay(statusDate);$('detailPhase').textContent='연습 기간';
  const dayList=$('dayCards'),people=selectedGroup(statusDate),isFuture=statusDate>now;
- $('dayHint').hidden=!isFuture&&(!people.length||!!statusFilter);
- $('dayHint').textContent=isFuture?'선택한 날짜는 아직 오지 않았어요.':`하루 루틴을 모두 마친 사람 ${completion(people)}명`;
+ $('dayHint').hidden=!isFuture;
+ $('dayHint').textContent=isFuture?'예정된 날짜예요.':'';
  dayList.replaceChildren();
  if(!isFuture&&!people.length)dayList.append(node('li','이 날짜에 등록된 루틴이 없어요.','empty'));
  if(!isFuture)for(const p of people){
@@ -238,15 +249,20 @@ function renderWeekly(){
  for(const details of list.querySelectorAll('details[data-key]')){if(details.open)expandedWeekly.add(details.dataset.key);else expandedWeekly.delete(details.dataset.key);}
  const sum=data.weekSummaries.find(w=>w.start===statusWeek)?.summary||[];
  $('chartWeek').textContent=md(week.start)+' ~ '+md(week.end);
- $('chartNotice').textContent=week.phase==='practice'?'연습 기록은 달성률에 넣지 않아요.':week.phase==='preparation'?'준비 기간에 남긴 기록이에요.':'인증한 횟수 / 주간 목표';
+ const notice=$('chartNotice');
+ notice.textContent=week.phase==='practice'?'연습 기록은 달성률에 넣지 않아요.':week.phase==='preparation'?'준비 기간에 남긴 기록이에요.':'';
+ notice.hidden=!notice.textContent;
  list.replaceChildren();
  for(const p of sum.filter(p=>p.configuredTarget)){
-  const goal=p.configuredTarget,recorded=p.recorded,li=node('li',undefined,'weeklyrow'),details=node('details'),head=node('summary');
+  const goal=p.configuredTarget;
+  const counted=p.scored?p.done:p.unit==='일'?Math.min(p.recorded,goal):p.details.reduce((n,r)=>n+Math.min(r.recorded,r.target),0);
+  const li=node('li',undefined,'weeklyrow'),details=node('details'),head=node('summary');
   const line=node('span',undefined,'weeklyhead'),numbers=node('span',undefined,'weekstat'),caret=node('span','⌄','weeklyarrow');
   caret.setAttribute('aria-hidden','true');
-  const value=node('b',`${recorded} / ${goal}`);value.append(node('small',p.unit));numbers.append(value,caret);
+  const value=node('b',`${counted} / ${goal}`);value.append(node('small',p.unit));numbers.append(value,caret);
   line.append(node('strong',p.name),numbers);
-  const bar=node('span',undefined,'weekbarfill'),fill=node('span');bar.setAttribute('aria-hidden','true');fill.style.width=Math.min(100,recorded/goal*100)+'%';bar.append(fill);
+  const bar=node('span',undefined,'weekslots');bar.setAttribute('aria-hidden','true');bar.style.setProperty('--goal',goal);
+  for(let i=0;i<goal;i++)bar.append(node('span',undefined,i<counted?'weekslot filled':'weekslot'));
   head.dataset.pid=p.id;head.append(line,bar);
   const rows=node('ul',undefined,'weeklydetail');
   for(const r of p.details){const item=node('li');item.append(node('div',r.title),node('span',p.unit==='일'?`인증 ${r.recorded}회`:`${r.recorded} / ${r.target}회`));rows.append(item);}
@@ -294,7 +310,7 @@ $('mode').onchange=()=>{requestId='';renderChecks(new Set([...$('checks').queryS
 $('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{const pid=$('person').value;await login(pid,$('password').value);$('password').value='';apply(pid,today());});};
 $('logout').onclick=async()=>{if(dirty()&&!await ask('저장하지 않은 내용을 취소하고 로그아웃할까요?'))return;session={};persist();apply('',today());};
 $('form').onsubmit=e=>{e.preventDefault();if(!editable()){message('오늘 날짜만 인증할 수 있습니다.',true);return;}const checked=[...$('checks').querySelectorAll('.check input:checked')].map(i=>i.value),sel={};for(const id of checked){if(photos[id])sel[id]=photos[id];else if(!data.history.some(h=>h.date===data.date&&h.routine===id&&h.photo)){message('완료한 루틴의 사진을 등록하세요.',true);return;}}const mode=data.needsMode?$('mode').value:'all';run(async()=>{await save(data.date,mode,checked,sel);setDate(data.date);message('저장했습니다.');});};
-setInterval(()=>{if(data&&data.today!==today()){refresh();if(data.date!==today()){$('readOnly').hidden=false;$('readOnly').textContent='인증 마감';}}},1000);
+setInterval(()=>{if(data&&data.today!==today()){renderDday();refresh();if(data.date!==today()){$('readOnly').hidden=false;$('readOnly').textContent='인증 마감';}}},1000);
 (async()=>{const wait=setTimeout(()=>{if(!data)$('loading').textContent='데이터에 연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';},10000);
  firebase.initializeApp({apiKey:'AIzaSyCIxr20Mw1tfGJdlT3Be1inb3LcI33deJI',authDomain:'routine-check-club.firebaseapp.com',projectId:'routine-check-club',storageBucket:'routine-check-club.firebasestorage.app',messagingSenderId:'219404815513',appId:'1:219404815513:web:df8a329e7fbd535655bc08'});db=firebase.firestore();
  db.collection('checks').onSnapshot(snap=>{clearTimeout(wait);checks={};snap.docs.forEach(d=>{checks[d.id]=d.data();});if(data)refresh();else apply(PEOPLE.some(p=>p.id===session.id)?session.id:'',today());},e=>{$('loading').hidden=false;$('loading').textContent='데이터를 불러오지 못했습니다 ('+e.code+')';});})();
