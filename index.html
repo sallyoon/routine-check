@@ -164,6 +164,7 @@ const CFG={start:'2026-11-12',end:'2026-12-30',routineStart:'2026-11-14',practic
 const PEOPLE=[{id:'yjh',name:'윤지혜'},{id:'yjs',name:'윤재성'},{id:'lsh',name:'이성혁'},{id:'kyd',name:'김용대'},{id:'nhi',name:'나혜인'}];
 // condition: all = 항상, normal = 야근 안 하는 날, overtime = 야근 하는 날 / group: days = 하루 전체를 1일로 집계, routine = 루틴별 횟수 집계
 const mk=(id,pid,title,target,condition,group,start=CFG.routineStart)=>({id,pid,title,target,condition,group,start,end:CFG.end});
+const WEEKDAYS_FROM={'r-lee-desk':'2026-11-30'};
 const R=[mk('r-lee-desk','lsh','06:20 출근 준비 끝내고 책상 앉기',5,'all','days'),mk('r-lee-bed-2140','lsh','21:40에 눕기',5,'normal','days'),mk('r-lee-bed-2300','lsh','23:00에 눕기',5,'overtime','days'),mk('r-kim-read','kyd','책 1페이지 읽기',5,'all','routine'),mk('r-kim-gym','kyd','헬스장 가기',5,'all','routine'),mk('r-kim-journal','kyd','일기 1줄 쓰기',5,'all','routine'),mk('r-kim-cafe','kyd','주말 카페 가기',1,'all','routine'),mk('r-kim-movie','kyd','영화·드라마 한 편 보기',1,'all','routine'),mk('r-kim-photo','kyd','주말 사진 한 장 찍기',1,'all','routine'),mk('r-yoon-phone','yjh','핸드폰 책상 위에 두고 침대가기',7,'all','routine'),mk('r-yoon-exercise','yjh','전날 운동복 빼두기',3,'all','routine','2026-11-30'),mk('r-js-words','yjs','매일 영어단어 5개 암기',7,'all','routine'),mk('r-js-pushup','yjs','push up 50개',7,'all','routine'),mk('r-js-diary','yjs','아침 생각정리 일기 10분 쓰기',7,'all','routine'),mk('r-nhi-english','nhi','비즈니스 영어 챕터 1개 공부',5,'all','routine')];
 let db=null,checks={},data=null,busy=false,baseline='',photos={},previews={},requestId='',timer,tab='check',session={},statusMonth='',statusDate='',statusFilter='',statusView='monthly',statusWeek='';
 const expandedWeekly=new Set();
@@ -184,10 +185,16 @@ const week_=date=>{const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate
 const phase_=d=>d>=CFG.scoringStart?'official':d>=CFG.practiceStart&&d<=CFG.practiceEnd?'practice':'preparation';
 const weeks_=()=>dates_(week_(CFG.start).start,week_(CFG.end).start).filter((d,i)=>i%7===0).map(start=>({...week_(start),phase:phase_(start)}));
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-const key=(d,p)=>d+'_'+p,applies=(r,d,mode)=>r.start<=d&&r.end>=d&&(r.condition==='all'||r.condition===mode);
+const key=(d,p)=>d+'_'+p;
+function scheduled(r,d){
+ if(d<r.start||d>r.end)return false;
+ const from=WEEKDAYS_FROM[r.id];if(!from||d<from)return true;
+ const day=new Date(d+'T00:00:00Z').getUTCDay();return day>=1&&day<=5;
+}
+const applies=(r,d,mode)=>scheduled(r,d)&&(r.condition==='all'||r.condition===mode);
 const modeOf=(p,d)=>checks[key(d,p)]?.mode||'',doneOn=(r,d)=>checks[key(d,r.pid)]?.items?.[r.id]?.done===true;
 // 하루 단위 상태: 야근 여부를 아직 고르지 않았으면 저녁 루틴이 남은 것(pending)으로 본다
-function dayInfo(pid,d){const mode=modeOf(pid,d),sched=R.filter(r=>r.pid===pid&&r.start<=d&&r.end>=d);return {mode,sched,exp:sched.filter(r=>applies(r,d,mode)),pending:!mode&&sched.some(r=>r.condition!=='all')};}
+function dayInfo(pid,d){const mode=modeOf(pid,d),sched=R.filter(r=>r.pid===pid&&scheduled(r,d));return {mode,sched,exp:sched.filter(r=>applies(r,d,mode)),pending:!mode&&sched.some(r=>r.condition!=='all')};}
 function summary(w,dates,t){const scored=w.phase==='official',wd=dates.filter(d=>d>=w.start&&d<=w.end&&d<=t);
  return PEOPLE.map(p=>{const rs=R.filter(r=>r.pid===p.id&&r.start<=w.end&&r.end>=w.start),isDays=rs.some(r=>r.group==='days'),details=rs.map(r=>{const c=wd.filter(d=>applies(r,d,modeOf(p.id,d))&&doneOn(r,d));return {id:r.id,title:r.title,target:r.target,recorded:c.length,done:c.filter(d=>d>=CFG.scoringStart).length};});let recorded=0,count=0,target=0;
   if(isDays){const comp=wd.filter(d=>{const i=dayInfo(p.id,d);return i.exp.length&&!i.pending&&i.exp.every(r=>doneOn(r,d));});recorded=comp.length;target=Math.max(0,...rs.map(r=>r.target));count=Math.min(comp.filter(d=>d>=CFG.scoringStart).length,target);}
@@ -387,7 +394,7 @@ async function compress(file){if(!file.type.startsWith('image/'))throw new Error
  throw new Error('다른 사진을 선택해 주세요.');}finally{URL.revokeObjectURL(src);}}
 async function save(date,mode,checked,sel){const pid=data.selected,old=checks[key(date,pid)]||{},items={};
  for(const id of Object.keys(sel))await db.doc('photos/'+date+'_'+pid+'_'+id).set({data:sel[id]});
- R.filter(r=>r.pid===pid&&r.start<=date&&r.end>=date).forEach(r=>{items[r.id]={done:checked.includes(r.id)&&applies(r,date,mode),photo:!!sel[r.id]||!!old.items?.[r.id]?.photo};});
+ R.filter(r=>r.pid===pid&&scheduled(r,date)).forEach(r=>{items[r.id]={done:checked.includes(r.id)&&applies(r,date,mode),photo:!!sel[r.id]||!!old.items?.[r.id]?.photo};});
  if(date!==today())throw new Error('자정이 지나 오늘 인증을 마감했어요.');
  const doc={date,pid,mode,items,at:Date.now()};await db.doc('checks/'+key(date,pid)).set(doc);checks[key(date,pid)]=doc;}
 async function login(pid,pin){const ref=db.doc('members/'+pid),s=await ref.get(),h=await sha(pid+':'+pin);if(!s.exists||!s.data().pin){await ref.set({pin:h});message('비밀번호를 설정했어요.');}else if(s.data().pin!==h)throw new Error('비밀번호를 확인해 주세요.');session={id:pid};persist();}
