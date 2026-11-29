@@ -96,8 +96,9 @@ body:has(.submitbar:not([hidden])) #message{bottom:calc(88px + env(safe-area-ins
 .weeklyhead strong{font-size:17px}
 .weeklydetail span{color:var(--mute);font-size:15px;white-space:nowrap}
 .weeklydetail{list-style:none;padding:0;margin:6px 0 0;color:var(--mute);font-size:15px}
-.dayPeople{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.dayPeople button{flex:1 0 auto;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:var(--sunk);font-size:14px;white-space:nowrap}
+.dayPeople{display:flex;gap:6px;margin:14px 0;overflow-x:auto;padding:2px}
+.dayPeople button{flex:1 0 auto;min-height:44px;padding:0 4px;border:0;border-radius:8px;background:var(--sunk);font-size:14px;white-space:nowrap}
+.dayPeople button:focus-visible{outline-offset:-2px}
 .dayPeople button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
 .dayGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dayGallery figure{min-width:0;margin:0}
@@ -288,7 +289,7 @@ function renderDayGallery(date,people,future){
  }
  if(!data.selected){show('로그인하면 인증 사진을 볼 수 있어요.');return;}
  if(tab!=='status')return;
- const photos=proofs(selected);show(photos.length?'':'올린 사진이 없어요.');
+ const photos=proofs(selected);show('');
  for(const r of photos){
   const figure=node('figure'),box=node('div',undefined,'dayProofSlot');
   figure.append(box,node('figcaption',r.title));gallery.append(figure);
