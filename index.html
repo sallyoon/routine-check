@@ -109,6 +109,8 @@ body:has(.submitbar:not([hidden])) #message{bottom:calc(88px + env(safe-area-ins
 .dayProofThumb:focus-visible{outline-offset:-3px}
 .dayProofThumb img{display:block;width:100%;height:100%;object-fit:contain}
 .dayProofNote{display:grid;place-items:center;height:100%;padding:8px;text-align:center;font-size:13px;color:var(--mute)}
+.dayProofEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;padding:8px;text-align:center;font-size:13px;color:var(--mute);word-break:keep-all}
+.dayProofEmpty svg{width:20px;height:20px;flex:none}
 #dayPhoto{width:min(640px,calc(100% - 32px));padding:16px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);box-sizing:border-box}
 #dayPhoto::backdrop{background:rgba(25,31,40,.72)}
 #dayPhoto header{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -292,7 +294,13 @@ function renderDayGallery(date,people,future){
  for(const r of selected.displayItems){
   const figure=node('figure'),box=node('div',undefined,'dayProofSlot');
   figure.append(box,node('figcaption',r.title));gallery.append(figure);
-  if(data.selected&&r.done&&r.photo)loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
+  if(r.done&&r.photo){
+   if(data.selected)loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
+  }else{
+   const empty=node('div',undefined,'dayProofEmpty');
+   empty.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+proofIcons.camera+'</svg>';
+   empty.append(node('span',r.done?'등록된 사진이 없어요':'아직 인증하지 않았어요'));box.append(empty);
+  }
  }
 }
 function renderMonth(){
