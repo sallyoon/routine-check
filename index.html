@@ -75,8 +75,8 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 #message{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:10px;background:var(--toast);color:var(--toast-ink);z-index:10;font-size:15px}
 #message.error{color:var(--danger);background:var(--surface);outline:1px solid currentColor}
 #loading{padding:48px 0;font-size:15px;color:var(--mute)}
-.periodnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.periodnav h2{flex:1}.periodbuttons{display:flex;gap:6px;flex-shrink:0}
+.periodnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:8px}
+.periodnav h2{text-align:center}
 .monthfilter{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 10px}
 .monthfilter .hint{margin:0;font-size:14px}.monthfilter select{width:auto;max-width:114px;height:44px;background:var(--sunk);border:0;font-size:14px;padding:0 6px}
 .daydetail{padding-top:22px;margin-top:22px;border-top:1px solid var(--line)}
@@ -115,19 +115,19 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 #ask button{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--sunk)}
 #ask button.yes{background:var(--accent);color:var(--accent-ink)}
 @media(max-width:380px){:root{--pad:18px}h1{font-size:25px}.periodnav h2{font-size:20px}}
-@media(max-width:350px){:root{--pad:12px}header{flex-wrap:wrap}.proof{margin-left:0}.periodbuttons{gap:4px}}
+@media(max-width:350px){:root{--pad:12px}header{flex-wrap:wrap}.proof{margin-left:0}.periodnav{gap:4px}}
 </style>
 <main><header><h1 id="pageTitle">루틴 인증하기</h1><div class="account"><span id="account"></span><button id="logout" class="quiet" hidden>로그아웃</button></div></header><div id="loading">불러오는 중</div><div id="app" hidden><nav class="tabs" aria-label="화면"><button id="checkTab" class="active" type="button">인증</button><button id="statusTab" type="button">현황</button></nav><section class="calendar" aria-label="주간 인증 캘린더"><div class="weekbar"><button id="prev" class="arrow" aria-label="이전 주">‹</button><select id="weekSelect" aria-label="인증 기간 선택"></select><button id="next" class="arrow" aria-label="다음 주">›</button></div><span id="phase" class="phase"></span><div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div id="days" class="days"></div></section><section id="auth" hidden><form id="loginForm" class="authbox"><h2>로그인</h2><label for="person" class="field">이름</label><select id="person" required></select><label for="password" class="field">비밀번호 4자리</label><input id="password" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리" required><button id="loginButton" class="primary">로그인</button><p class="authnote">처음 로그인할 때 입력한 숫자 4자리가 비밀번호예요.</p></form></section><section id="cert"><div class="sectionhead"><h2 id="selectedDate"></h2><span id="readOnly" class="badge" hidden></span></div><div id="modeWrap" hidden><span class="field">오늘 야근 여부에 따라 저녁 루틴이 달라져요</span><div class="seg" role="group" aria-label="야근 여부"><button type="button" data-v="normal">야근 안 함</button><button type="button" data-v="overtime">야근 함</button></div><select id="mode" hidden><option value="">선택</option><option value="normal">야근 안 하는 날</option><option value="overtime">야근 하는 날</option></select></div><input id="date" type="hidden"><form id="form"><div id="checks"></div><div id="submitbar" class="submitbar"><button id="submit" class="primary" disabled>인증하기</button></div></form></section><section id="status" hidden>
   <div class="seg" role="group" aria-label="현황 기간"><button id="monthlyView" type="button" aria-pressed="true" aria-controls="monthlyPanel">월간</button><button id="weeklyView" type="button" aria-pressed="false" aria-controls="weeklyPanel">주간</button></div>
   <section id="monthlyPanel" aria-labelledby="monthTitle">
-    <div class="periodnav"><h2 id="monthTitle"></h2><div class="periodbuttons"><button id="monthPrev" type="button" class="arrow" aria-label="이전 달">‹</button><button id="monthNext" type="button" class="arrow" aria-label="다음 달">›</button></div></div>
+    <div class="periodnav"><button id="monthPrev" type="button" class="arrow" aria-label="이전 달">‹</button><h2 id="monthTitle" aria-live="polite"></h2><button id="monthNext" type="button" class="arrow" aria-label="다음 달">›</button></div>
     <div class="monthfilter"><p class="hint" id="cellLabel"></p><select id="statusPerson" aria-label="월간 현황 참여자"></select></div>
     <div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
     <div id="monthGrid" class="monthgrid" aria-label="월간 인증 현황"></div>
     <div class="daydetail" aria-labelledby="detailDate"><div class="sectionhead"><h2 id="detailDate" aria-live="polite"></h2><span id="detailPhase" class="badge" hidden></span></div><p id="dayHint" class="hint" hidden></p><ul id="dayCards" class="daylist"></ul></div>
   </section>
   <section id="weeklyPanel" aria-labelledby="chartWeek" hidden>
-    <div class="periodnav"><h2 id="chartWeek" aria-live="polite"></h2><div class="periodbuttons"><button id="statusWeekPrev" type="button" class="arrow" aria-label="이전 주">‹</button><button id="statusWeekNext" type="button" class="arrow" aria-label="다음 주">›</button></div></div>
+    <div class="periodnav"><button id="statusWeekPrev" type="button" class="arrow" aria-label="이전 주">‹</button><h2 id="chartWeek" aria-live="polite"></h2><button id="statusWeekNext" type="button" class="arrow" aria-label="다음 주">›</button></div>
     <p id="chartNotice" class="hint" hidden></p><ul id="comparison" aria-label="참가자별 주간 인증과 목표"></ul>
   </section>
 </section></div><footer class="routineGoal"><span>2027년까지</span><strong id="routineDday"></strong></footer></main>
