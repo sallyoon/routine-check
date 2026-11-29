@@ -19,7 +19,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 0 24px}
 .tabs button{min-width:44px;min-height:48px;padding:0 4px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;text-align:center}
 .tabs button.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:750}
-.calendar{margin-bottom:20px}
+.calendar,.month-calendar{padding:12px;background:var(--sunk);border-radius:12px}
+.calendar{margin-bottom:24px}
+.calendar .arrow,.month-calendar .arrow,.month-calendar #statusPerson{background:transparent}
+.calendar .day.selected{background:var(--surface);outline:1px solid var(--accent);outline-offset:-1px}
+.calendar .day.selected:focus-visible{outline:2px solid var(--accent)}
 .weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 2px}
 .weekbar select{border:0;background:transparent;width:auto;text-align:center;font-weight:650;max-width:calc(100% - 104px);min-height:44px;padding:0 8px}
 .arrow{width:44px;min-width:44px;height:44px;border:0;border-radius:8px;background:var(--sunk);font-size:23px;line-height:1;color:var(--ink);padding:0;text-align:center}
@@ -38,10 +42,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;ma
 .monthday.future,.monthday:disabled{color:var(--mute)}
 .monthday:disabled:not(.blank){opacity:.64}
 .monthday:not(.selected) .zero{font-weight:400}
-.monthgrid{gap:3px;--heat-1:color-mix(in srgb,var(--accent) 9%,var(--surface));--heat-2:color-mix(in srgb,var(--accent) 17%,var(--surface));--heat-3:color-mix(in srgb,var(--accent) 26%,var(--surface));--heat-4:color-mix(in srgb,var(--accent) 36%,var(--surface))}
+.monthgrid{gap:3px;--heat-1:color-mix(in srgb,var(--accent) 9%,var(--sunk));--heat-2:color-mix(in srgb,var(--accent) 17%,var(--sunk));--heat-3:color-mix(in srgb,var(--accent) 26%,var(--sunk));--heat-4:color-mix(in srgb,var(--accent) 36%,var(--sunk))}
 
 .monthday[data-heat="1"]{--heat:var(--heat-1)}.monthday[data-heat="2"]{--heat:var(--heat-2)}.monthday[data-heat="3"]{--heat:var(--heat-3)}.monthday[data-heat="4"]{--heat:var(--heat-4)}
-.monthgrid .monthday{background:var(--heat,var(--surface));color:var(--ink)}
+.monthgrid .monthday{background:var(--heat,transparent);color:var(--ink)}
 .monthgrid .monthday.past strong{color:var(--mute);font-weight:500}
 .monthgrid .monthday.selected:not(:focus-visible){outline:1px solid var(--accent);outline-offset:-1px}
 .monthgrid .monthday.today strong{color:var(--accent)}
@@ -124,10 +128,12 @@ select,input[type=password]{width:100%;height:48px;border:1px solid var(--line);
 <main><header><h1 id="pageTitle">루틴 인증하기</h1><div class="account"><span id="account"></span><button id="logout" class="quiet" hidden>로그아웃</button></div></header><div id="loading">불러오는 중</div><div id="app" hidden><div class="routineGoal"><span>2027년까지</span><strong id="routineDday"></strong></div><nav class="tabs" aria-label="화면"><button id="checkTab" class="active" type="button">인증</button><button id="statusTab" type="button">현황</button></nav><section class="calendar" aria-label="주간 인증 캘린더"><div class="weekbar"><button id="prev" class="arrow" aria-label="이전 주">‹</button><select id="weekSelect" aria-label="인증 기간 선택"></select><button id="next" class="arrow" aria-label="다음 주">›</button></div><span id="phase" class="phase"></span><div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div id="days" class="days"></div></section><section id="auth" hidden><form id="loginForm" class="authbox"><h2>로그인</h2><label for="person" class="field">이름</label><select id="person" required></select><label for="password" class="field">비밀번호 4자리</label><input id="password" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리" required><button id="loginButton" class="primary">로그인</button><p class="authnote">처음 로그인할 때 입력한 숫자 4자리가 비밀번호예요.</p></form></section><section id="cert" aria-labelledby="certTitle"><div class="sectionhead"><h2 id="certTitle">루틴 목록</h2><span id="readOnly" class="badge" hidden></span></div><div id="modeWrap" hidden><span class="field">오늘 야근 여부에 따라 저녁 루틴이 달라져요</span><div class="seg" role="group" aria-label="야근 여부"><button type="button" data-v="normal">야근 안 함</button><button type="button" data-v="overtime">야근 함</button></div><select id="mode" hidden><option value="">선택</option><option value="normal">야근 안 하는 날</option><option value="overtime">야근 하는 날</option></select></div><input id="date" type="hidden"><form id="form"><div id="checks"></div><div id="submitbar" class="submitbar"><button id="submit" class="primary" disabled>인증하기</button></div></form></section><section id="status" hidden>
   <div class="seg" role="group" aria-label="현황 기간"><button id="monthlyView" type="button" aria-pressed="true" aria-controls="monthlyPanel">월간</button><button id="weeklyView" type="button" aria-pressed="false" aria-controls="weeklyPanel">주간</button></div>
   <section id="monthlyPanel" aria-labelledby="monthTitle">
+    <div class="month-calendar">
     <div class="periodnav"><button id="monthPrev" type="button" class="arrow" aria-label="이전 달">‹</button><h2 id="monthTitle" aria-live="polite"></h2><button id="monthNext" type="button" class="arrow" aria-label="다음 달">›</button></div>
     <div class="monthfilter"><p class="hint" id="cellLabel"></p><select id="statusPerson" aria-label="월간 현황 참여자"></select></div>
     <div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
     <div id="monthGrid" class="monthgrid" aria-label="월간 인증 현황"></div>
+    </div>
     <section class="daydetail" aria-labelledby="dayDetailTitle"><div class="sectionhead"><h2 id="dayDetailTitle">인증 내역</h2><span id="detailPhase" class="badge" hidden></span></div><p id="dayHint" class="hint" hidden></p><ul id="dayCards" class="daylist"></ul></section>
   </section>
   <section id="weeklyPanel" aria-labelledby="chartWeek" hidden>
