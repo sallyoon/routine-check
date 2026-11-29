@@ -167,7 +167,7 @@ const PEOPLE=[{id:'yjh',name:'윤지혜'},{id:'yjs',name:'윤재성'},{id:'lsh',
 // condition: all = 항상, normal = 야근 안 하는 날, overtime = 야근 하는 날 / group: days = 하루 전체를 1일로 집계, routine = 루틴별 횟수 집계
 const mk=(id,pid,title,target,condition,group,start=CFG.routineStart)=>({id,pid,title,target,condition,group,start,end:CFG.end});
 const WEEKDAYS_FROM={'r-lee-desk':'2026-11-30'};
-const R=[mk('r-lee-desk','lsh','06:20 출근 준비 끝내고 책상 앉기',5,'all','days'),mk('r-lee-bed-2140','lsh','21:40에 눕기',5,'normal','days'),mk('r-lee-bed-2300','lsh','23:00에 눕기',5,'overtime','days'),mk('r-kim-read','kyd','책 1페이지 읽기',5,'all','routine'),mk('r-kim-gym','kyd','헬스장 가기',5,'all','routine'),mk('r-kim-journal','kyd','일기 1줄 쓰기',5,'all','routine'),mk('r-kim-cafe','kyd','주말 카페 가기',1,'all','routine'),mk('r-kim-movie','kyd','영화·드라마 한 편 보기',1,'all','routine'),mk('r-kim-photo','kyd','주말 사진 한 장 찍기',1,'all','routine'),mk('r-yoon-phone','yjh','핸드폰 책상 위에 두고 침대가기',7,'all','routine'),mk('r-yoon-exercise','yjh','전날 운동복 빼두기',3,'all','routine','2026-11-30'),mk('r-js-words','yjs','매일 영어단어 5개 암기',7,'all','routine'),mk('r-js-pushup','yjs','push up 50개',7,'all','routine'),mk('r-js-diary','yjs','아침 생각정리 일기 10분 쓰기',7,'all','routine'),mk('r-nhi-english','nhi','비즈니스 영어 챕터 1개 공부',5,'all','routine')];
+const R=[mk('r-lee-desk','lsh','06:20 출근 준비 끝내고 책상 앉기',5,'all','routine'),mk('r-lee-bed-2140','lsh','21:40에 눕기',5,'normal','routine'),mk('r-lee-bed-2300','lsh','23:00에 눕기',5,'overtime','routine'),mk('r-kim-read','kyd','책 1페이지 읽기',5,'all','routine'),mk('r-kim-gym','kyd','헬스장 가기',5,'all','routine'),mk('r-kim-journal','kyd','일기 1줄 쓰기',5,'all','routine'),mk('r-kim-cafe','kyd','주말 카페 가기',1,'all','routine'),mk('r-kim-movie','kyd','영화·드라마 한 편 보기',1,'all','routine'),mk('r-kim-photo','kyd','주말 사진 한 장 찍기',1,'all','routine'),mk('r-yoon-phone','yjh','핸드폰 책상 위에 두고 침대가기',7,'all','routine'),mk('r-yoon-exercise','yjh','전날 운동복 빼두기',3,'all','routine','2026-11-30'),mk('r-js-words','yjs','매일 영어단어 5개 암기',7,'all','routine'),mk('r-js-pushup','yjs','push up 50개',7,'all','routine'),mk('r-js-diary','yjs','아침 생각정리 일기 10분 쓰기',7,'all','routine'),mk('r-nhi-english','nhi','비즈니스 영어 챕터 1개 공부',5,'all','routine')];
 let db=null,checks={},data=null,busy=false,baseline='',photos={},previews={},requestId='',timer,tab='check',session={},statusMonth='',statusDate='',statusFilter='',statusView='monthly',statusWeek='';
 const expandedWeekly=new Set();
 let dayPerson='';
@@ -198,8 +198,19 @@ const applies=(r,d,mode)=>scheduled(r,d)&&(r.condition==='all'||r.condition===mo
 const modeOf=(p,d)=>checks[key(d,p)]?.mode||'',doneOn=(r,d)=>checks[key(d,r.pid)]?.items?.[r.id]?.done===true;
 // 하루 단위 상태: 야근 여부를 아직 고르지 않았으면 저녁 루틴이 남은 것(pending)으로 본다
 function dayInfo(pid,d){const mode=modeOf(pid,d),sched=R.filter(r=>r.pid===pid&&scheduled(r,d));return {mode,sched,exp:sched.filter(r=>applies(r,d,mode)),pending:!mode&&sched.some(r=>r.condition!=='all')};}
+function weeklyRows(rs){
+ const rows=[];
+ for(const r of rs){
+  if(r.pid==='lsh'&&r.condition!=='all'){
+   let bed=rows.find(row=>row.id==='lsh-bed');
+   if(!bed){bed={id:'lsh-bed',title:'정해진 시간에 눕기',target:0,routines:[]};rows.push(bed);}
+   bed.routines.push(r);bed.target=Math.max(bed.target,r.target);
+  }else rows.push({id:r.id,title:r.title,target:r.target,routines:[r]});
+ }
+ return rows;
+}
 function summary(w,dates,t){const scored=w.phase==='official',wd=dates.filter(d=>d>=w.start&&d<=w.end&&d<=t);
- return PEOPLE.map(p=>{const rs=R.filter(r=>r.pid===p.id&&r.start<=w.end&&r.end>=w.start),isDays=rs.some(r=>r.group==='days'),details=rs.map(r=>{const c=wd.filter(d=>applies(r,d,modeOf(p.id,d))&&doneOn(r,d));return {id:r.id,title:r.title,target:r.target,recorded:c.length,done:c.filter(d=>d>=CFG.scoringStart).length};});let recorded=0,count=0,target=0;
+ return PEOPLE.map(p=>{const rs=R.filter(r=>r.pid===p.id&&r.start<=w.end&&r.end>=w.start),isDays=rs.some(r=>r.group==='days'),details=weeklyRows(rs).map(({id,title,target,routines})=>{const c=wd.filter(d=>routines.some(r=>applies(r,d,modeOf(p.id,d))&&doneOn(r,d)));return {id,title,target,recorded:c.length,done:c.filter(d=>d>=CFG.scoringStart).length};});let recorded=0,count=0,target=0;
   if(isDays){const comp=wd.filter(d=>{const i=dayInfo(p.id,d);return i.exp.length&&!i.pending&&i.exp.every(r=>doneOn(r,d));});recorded=comp.length;target=Math.max(0,...rs.map(r=>r.target));count=Math.min(comp.filter(d=>d>=CFG.scoringStart).length,target);}
   else{recorded=details.reduce((n,r)=>n+r.recorded,0);target=details.reduce((n,r)=>n+r.target,0);count=details.reduce((n,r)=>n+Math.min(r.done,r.target),0);}
   return {id:p.id,name:p.name,unit:isDays?'일':'회',done:scored?count:0,recorded,target:scored?target:0,configuredTarget:target,scored,details};});}
