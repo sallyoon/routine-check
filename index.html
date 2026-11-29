@@ -92,20 +92,22 @@ body:has(.submitbar:not([hidden])) #message{bottom:calc(88px + env(safe-area-ins
 .monthfilter{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 10px}
 .monthfilter .hint{margin:0;font-size:14px}.monthfilter select{width:auto;max-width:114px;height:44px;background:var(--sunk);border:0;font-size:14px;padding:0 6px}
 .daydetail,.weeklyHeading{margin-top:29px}
-.dayrow,.weeklyrow{list-style:none;padding:12px 0}
-.dayrowhead,.weeklyhead,.weeklydetail li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.dayrowhead strong,.weeklyhead strong{font-size:17px}
-.dayrowhead span,.weeklydetail span{color:var(--mute);font-size:15px;white-space:nowrap}
-.doneList,.weeklydetail{list-style:none;padding:0;margin:6px 0 0;color:var(--mute);font-size:15px}
-.doneList{list-style:none;padding-inline-start:0;color:var(--ink)}
-.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.doneList li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0;word-break:keep-all}
-.dayRoutineText{min-width:0;overflow-wrap:anywhere}
-.dayProofSlot{flex:0 0 auto;text-align:right}
-.doneList .done .dayRoutineName{text-decoration:line-through;color:var(--mute)}
-.dayProofThumb{display:block;padding:0;border:0;border-radius:8px;background:var(--sunk);overflow:hidden;cursor:zoom-in}
-.dayProofThumb img{display:block;width:48px;height:44px;object-fit:contain}
-.dayProofNote{display:grid;align-items:center;min-height:44px;max-width:96px;font-size:13px;color:var(--mute)}
+.weeklyhead,.weeklydetail li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.weeklyhead strong{font-size:17px}
+.weeklydetail span{color:var(--mute);font-size:15px;white-space:nowrap}
+.weeklydetail{list-style:none;padding:0;margin:6px 0 0;color:var(--mute);font-size:15px}
+.dayPeople{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.dayPeople button{flex:1 0 auto;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:var(--sunk);font-size:14px;white-space:nowrap}
+.dayPeople button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.dayGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dayGallery figure{min-width:0;margin:0}
+.dayGallery figure:only-child{grid-column:1/-1;width:min(65%,260px)}
+.dayGallery figcaption{margin-top:6px;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+.dayProofSlot{aspect-ratio:1.1;background:var(--sunk);border-radius:10px;overflow:hidden}
+.dayProofThumb{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
+.dayProofThumb:focus-visible{outline-offset:-3px}
+.dayProofThumb img{display:block;width:100%;height:100%;object-fit:contain}
+.dayProofNote{display:grid;place-items:center;height:100%;padding:8px;text-align:center;font-size:13px;color:var(--mute)}
 #dayPhoto{width:min(640px,calc(100% - 32px));padding:16px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);box-sizing:border-box}
 #dayPhoto::backdrop{background:rgba(25,31,40,.72)}
 #dayPhoto header{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -113,12 +115,7 @@ body:has(.submitbar:not([hidden])) #message{bottom:calc(88px + env(safe-area-ins
 #dayPhoto header form{flex-shrink:0}
 #dayPhoto button{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:var(--sunk)}
 #dayPhotoImage{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;margin:0 auto;object-fit:contain;border-radius:8px}
-.dayrow summary{list-style:none;cursor:pointer;min-height:36px;align-items:center}.dayrow summary::-webkit-details-marker{display:none}
-.dayrow details[open] .weeklyarrow{transform:rotate(180deg)}
-.dayrowhead .dayState{border-radius:999px;padding:3px 9px;background:var(--sunk);font-size:13px;font-weight:650}
-.dayrowhead .dayState.complete{background:var(--bar);color:var(--surface)}
-.dayrowhead .dayState.partial{background:var(--line);color:var(--ink)}.doneList .condition{font-size:13px}
-#comparison,.daylist{list-style:none;padding:0;margin:10px 0 0}
+#comparison{list-style:none;padding:0;margin:10px 0 0}
 .weeklyrow{padding:12px 0 15px}
 .weeklyrow summary{list-style:none;cursor:pointer;padding:4px 0;min-height:44px}
 .weeklyrow summary::-webkit-details-marker{display:none}
@@ -149,7 +146,7 @@ body:has(.submitbar:not([hidden])) #message{bottom:calc(88px + env(safe-area-ins
     <div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
     <div id="monthGrid" class="monthgrid" aria-label="월간 인증 현황"></div>
     </div>
-    <section class="daydetail" aria-labelledby="dayDetailTitle"><div class="sectionhead listHeading"><h2 id="dayDetailTitle">인증 내역</h2><div class="headingMeta"><span id="detailPhase" class="badge" hidden></span><time id="detailDate"></time></div></div><p id="dayHint" class="hint" hidden></p><ul id="dayCards" class="daylist"></ul></section>
+    <section class="daydetail" aria-labelledby="dayDetailTitle"><div class="sectionhead listHeading"><h2 id="dayDetailTitle">인증 내역</h2><div class="headingMeta"><span id="detailPhase" class="badge" hidden></span><time id="detailDate"></time></div></div><div id="dayPeople" class="dayPeople" role="group" aria-label="인증 사진 참여자" hidden></div><p id="dayHint" class="hint" role="status" hidden></p><div id="dayGallery" class="dayGallery"></div></section>
   </section>
   <section id="weeklyPanel" aria-labelledby="chartWeek" hidden>
     <div class="periodnav"><button id="statusWeekPrev" type="button" class="arrow" aria-label="이전 주">‹</button><h2 id="chartWeek" aria-live="polite"></h2><button id="statusWeekNext" type="button" class="arrow" aria-label="다음 주">›</button></div>
@@ -170,6 +167,7 @@ const WEEKDAYS_FROM={'r-lee-desk':'2026-11-30'};
 const R=[mk('r-lee-desk','lsh','06:20 출근 준비 끝내고 책상 앉기',5,'all','days'),mk('r-lee-bed-2140','lsh','21:40에 눕기',5,'normal','days'),mk('r-lee-bed-2300','lsh','23:00에 눕기',5,'overtime','days'),mk('r-kim-read','kyd','책 1페이지 읽기',5,'all','routine'),mk('r-kim-gym','kyd','헬스장 가기',5,'all','routine'),mk('r-kim-journal','kyd','일기 1줄 쓰기',5,'all','routine'),mk('r-kim-cafe','kyd','주말 카페 가기',1,'all','routine'),mk('r-kim-movie','kyd','영화·드라마 한 편 보기',1,'all','routine'),mk('r-kim-photo','kyd','주말 사진 한 장 찍기',1,'all','routine'),mk('r-yoon-phone','yjh','핸드폰 책상 위에 두고 침대가기',7,'all','routine'),mk('r-yoon-exercise','yjh','전날 운동복 빼두기',3,'all','routine','2026-11-30'),mk('r-js-words','yjs','매일 영어단어 5개 암기',7,'all','routine'),mk('r-js-pushup','yjs','push up 50개',7,'all','routine'),mk('r-js-diary','yjs','아침 생각정리 일기 10분 쓰기',7,'all','routine'),mk('r-nhi-english','nhi','비즈니스 영어 챕터 1개 공부',5,'all','routine')];
 let db=null,checks={},data=null,busy=false,baseline='',photos={},previews={},requestId='',timer,tab='check',session={},statusMonth='',statusDate='',statusFilter='',statusView='monthly',statusWeek='';
 const expandedWeekly=new Set();
+let dayPerson='';
 try{session=JSON.parse(localStorage.getItem('routine.session')||'{}');}catch(e){}
 function persist(){try{localStorage.setItem('routine.session',JSON.stringify(session));}catch(e){}}
 const TZ={yjs:'Europe/Copenhagen'};
@@ -253,18 +251,16 @@ function dateTitle(date){return Number(date.slice(5,7))+'월 '+Number(date.slice
 function dateWeekday(date){return '일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()];}
 function practiceDay(date){return date>=data.practiceStart&&date<=data.practiceEnd;}
 function participation(people){return people.filter(p=>p.done>0).length;}
-function showDayPhoto(src,title,opener,head){
+function showDayPhoto(src,title,opener){
  const dialog=$('dayPhoto'),image=$('dayPhotoImage');
  $('dayPhotoTitle').textContent=title;image.src=src;
  dialog.addEventListener('close',()=>{
   image.removeAttribute('src');
-  (opener.isConnected?opener:[...$('dayCards').querySelectorAll('details')].find(el=>el.dataset.key===head.parentElement.dataset.key)?.querySelector('summary'))?.focus({preventScroll:true});
+  (opener.isConnected?opener:$('dayPeople').querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
  },{once:true});
  dialog.showModal();
 }
-async function loadDayProof(box,photoId,title,head){
- if(box.dataset.requested)return;
- box.dataset.requested='true';box.hidden=false;
+async function loadDayProof(box,photoId,title){
  const note=node('span','사진 불러오는 중…','dayProofNote');note.setAttribute('role','status');box.append(note);
  try{
   const doc=await db.doc('photos/'+photoId).get(),src=doc.exists&&doc.data().data;
@@ -273,8 +269,31 @@ async function loadDayProof(box,photoId,title,head){
   const image=node('img');image.alt='';image.src=src;await image.decode();
   if(!box.isConnected)return;
   const button=node('button',undefined,'dayProofThumb');button.type='button';button.setAttribute('aria-label',title+' 인증 사진 크게 보기');
-  button.append(image);button.onclick=()=>showDayPhoto(src,title,button,head);box.replaceChildren(button);
+  button.append(image);button.onclick=()=>showDayPhoto(src,title,button);box.replaceChildren(button);
  }catch(e){note.textContent='사진을 불러오지 못했어요.';}
+}
+function renderDayGallery(date,people,future){
+ const picker=$('dayPeople'),gallery=$('dayGallery'),hint=$('dayHint'),focused=picker.contains(document.activeElement)?document.activeElement.dataset.pid:'';
+ const proofs=p=>p.displayItems.filter(r=>r.done&&r.photo);
+ const selected=people.find(p=>p.id===dayPerson)||people.find(p=>p.id===data.selected&&proofs(p).length)||people.find(p=>proofs(p).length)||people[0];
+ picker.replaceChildren();gallery.replaceChildren();picker.hidden=future||!selected;
+ function show(text){hint.textContent=text;hint.hidden=!text;}
+ if(future){show('예정된 날짜예요.');return;}
+ if(!selected){show('이 날짜에 등록된 루틴이 없어요.');return;}
+ for(const p of people){
+  const button=node('button',data.people.find(x=>x.id===p.id).name);
+  button.type='button';button.dataset.pid=p.id;button.setAttribute('aria-pressed',String(p===selected));button.setAttribute('aria-controls','dayGallery');button.disabled=busy;
+  button.onclick=()=>{if(p===selected&&dayPerson===p.id)return;dayPerson=p.id;renderDayGallery(date,people,false);};picker.append(button);
+  if(focused===p.id)button.focus({preventScroll:true});
+ }
+ if(!data.selected){show('로그인하면 인증 사진을 볼 수 있어요.');return;}
+ if(tab!=='status')return;
+ const photos=proofs(selected);show(photos.length?'':'올린 사진이 없어요.');
+ for(const r of photos){
+  const figure=node('figure'),box=node('div',undefined,'dayProofSlot');
+  figure.append(box,node('figcaption',r.title));gallery.append(figure);
+  loadDayProof(box,key(date,selected.id)+'_'+r.id,r.title);
+ }
 }
 function renderMonth(){
  const dates=monthDates(statusMonth),now=today(),picker=$('statusPerson');
@@ -307,32 +326,7 @@ function renderMonth(){
  if(focused)grid.querySelector(`[data-date="${focused}"]`)?.focus({preventScroll:true});
  setHeadingDate('detailDate',statusDate);
  $('detailPhase').hidden=!practiceDay(statusDate);$('detailPhase').textContent='연습 기간';
- const dayList=$('dayCards'),dateAtRender=statusDate,people=selectedGroup(dateAtRender),isFuture=dateAtRender>now;
- const open=new Set([...dayList.querySelectorAll('details[open]')].map(el=>el.dataset.key));
- const focus=dayList.contains(document.activeElement)?document.activeElement.parentElement.dataset.key:'';
- $('dayHint').hidden=!isFuture;
- $('dayHint').textContent=isFuture?'예정된 날짜예요.':'';
- dayList.replaceChildren();
- if(!isFuture&&!people.length)dayList.append(node('li','이 날짜에 등록된 루틴이 없어요.','empty'));
- if(!isFuture)for(const p of people){
-  const row=node('li',undefined,'dayrow'),details=node('details'),head=node('summary',undefined,'dayrowhead');
-  const state=node('span',p.full?'모두 완료':p.done?`${p.done}/${p.total} 완료`:'미인증','dayState'+(p.full?' complete':p.done?' partial':''));
-  const side=node('span',undefined,'weekstat'),arrow=node('span','⌄','weeklyarrow');arrow.setAttribute('aria-hidden','true');side.append(state,arrow);
-  head.append(node('strong',data.people.find(x=>x.id===p.id).name),side);
-  const list=node('ul',undefined,'doneList'),proofs=[];
-  for(const r of p.displayItems){
-   const li=node('li',undefined,r.done?'done':''),text=node('div',undefined,'dayRoutineText');text.append(node('span',r.title,'dayRoutineName'));
-   const stateText=node('span',r.done?'인증 완료':'인증 기록 없음','srOnly');text.append(stateText);
-   if(r.condition!=='all')text.append(node('span',r.condition==='normal'?' (야근 안 한 날)':' (야근한 날)','condition'));
-   li.append(text);
-   if(data.selected&&r.done&&r.photo){const box=node('div',undefined,'dayProofSlot');box.hidden=true;li.append(box);proofs.push(()=>loadDayProof(box,key(dateAtRender,p.id)+'_'+r.id,r.title,head));}
-   list.append(li);
-  }
-  details.dataset.key=key(dateAtRender,p.id);details.open=open.has(details.dataset.key);details.append(head,list);row.append(details);dayList.append(row);
-  const loadProofs=()=>{if(details.open&&details.isConnected)proofs.forEach(load=>load());};
-  if(proofs.length){details.addEventListener('toggle',loadProofs);loadProofs();}
-  if(focus===details.dataset.key)head.focus({preventScroll:true});
- }
+ renderDayGallery(statusDate,selectedGroup(statusDate),statusDate>now);
 }
 function renderWeekly(){
  const week=data.weeks.find(w=>w.start===statusWeek),list=$('comparison');
